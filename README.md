@@ -1,5 +1,7 @@
 # Chess Trainer
 
+Live at https://aadhavsivakumar.github.io/chess/
+
 A personal chess learning app that runs locally in the browser. It focuses on openings and also covers tactics and practice games.
 
 ## Run it
@@ -9,7 +11,9 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173. Requires Node 18 or newer.
+Then open http://localhost:5173/. Requires Node 18 or newer.
+
+Pushing to `main` deploys the app to GitHub Pages through `.github/workflows/deploy.yml`.
 
 ## What is in it
 
