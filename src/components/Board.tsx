@@ -1,0 +1,138 @@
+import { useEffect, useRef, useState } from 'react';
+import { Chess } from 'chess.js';
+import { Chessground } from 'chessground';
+import type { Api } from 'chessground/api';
+import type { DrawShape } from 'chessground/draw';
+import type { Key } from 'chessground/types';
+import 'chessground/assets/chessground.base.css';
+import 'chessground/assets/chessground.brown.css';
+import 'chessground/assets/chessground.cburnett.css';
+import { colorOf, isPromotion, legalDests, type Color } from '../lib/chess';
+
+export interface Arrow {
+  from: string;
+  /** Omit to draw a circle on `from` instead of an arrow. */
+  to?: string;
+  color?: 'green' | 'red' | 'blue' | 'yellow';
+}
+
+interface Props {
+  fen: string;
+  orientation?: Color;
+  /** Which side the user may move. Omit for a read-only board. */
+  movable?: Color | 'both' | null;
+  /** Return false to reject the move; the piece snaps back. */
+  onMove?: (from: string, to: string, promotion?: string) => boolean;
+  lastMove?: [string, string] | null;
+  arrows?: Arrow[];
+}
+
+const PROMOTION_PIECES = [
+  ['q', '♛'],
+  ['r', '♜'],
+  ['b', '♝'],
+  ['n', '♞'],
+] as const;
+
+export function Board(props: Props) {
+  const el = useRef<HTMLDivElement>(null);
+  const api = useRef<Api | null>(null);
+  const latest = useRef(props);
+  latest.current = props;
+  const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
+
+  const sync = () => {
+    const p = latest.current;
+    if (!api.current) return;
+    const chess = new Chess(p.fen);
+    const turn = colorOf(chess.turn());
+    const canMove = !!p.movable && !chess.isGameOver() && (p.movable === 'both' || p.movable === turn);
+    api.current.set({
+      fen: p.fen,
+      orientation: p.orientation ?? 'white',
+      turnColor: turn,
+      check: chess.inCheck(),
+      lastMove: p.lastMove ? (p.lastMove as Key[]) : undefined,
+      movable: {
+        color: canMove ? turn : undefined,
+        dests: canMove ? (legalDests(chess) as Map<Key, Key[]>) : new Map(),
+      },
+    });
+    const shapes: DrawShape[] = (p.arrows ?? []).map((a) => ({
+      orig: a.from as Key,
+      dest: a.to as Key | undefined,
+      brush: a.color ?? 'green',
+    }));
+    api.current.setAutoShapes(shapes);
+  };
+
+  const submit = (from: string, to: string, promo?: string) => {
+    const accepted = latest.current.onMove?.(from, to, promo) ?? false;
+    if (!accepted) sync();
+  };
+
+  useEffect(() => {
+    api.current = Chessground(el.current!, {
+      movable: {
+        free: false,
+        showDests: true,
+        events: {
+          after: (from, to) => {
+            if (isPromotion(latest.current.fen, from, to)) setPromotion({ from, to });
+            else submit(from, to);
+          },
+        },
+      },
+      premovable: { enabled: false },
+      animation: { duration: 180 },
+      highlight: { lastMove: true, check: true },
+    });
+    sync();
+    return () => {
+      api.current?.destroy();
+      api.current = null;
+    };
+    // The board is created once; later prop changes go through sync().
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const arrowKey = JSON.stringify(props.arrows ?? []);
+  const lastKey = props.lastMove?.join('') ?? '';
+  useEffect(() => {
+    setPromotion(null);
+    sync();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.fen, props.orientation, props.movable, arrowKey, lastKey]);
+
+  return (
+    <div className="board-frame">
+      <div ref={el} className="board" />
+      {promotion && (
+        <div
+          className="promotion"
+          onClick={() => {
+            setPromotion(null);
+            sync();
+          }}
+        >
+          <div className="promotion-choices" onClick={(e) => e.stopPropagation()}>
+            <span>Promote to</span>
+            {PROMOTION_PIECES.map(([piece, glyph]) => (
+              <button
+                key={piece}
+                aria-label={`Promote to ${piece}`}
+                onClick={() => {
+                  const { from, to } = promotion;
+                  setPromotion(null);
+                  submit(from, to, piece);
+                }}
+              >
+                {glyph}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

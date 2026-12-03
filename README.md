@@ -1,2 +1,47 @@
-# Chess
-Chess learning
+# Chess Trainer
+
+A personal chess learning app that runs locally in the browser. It focuses on openings and also covers tactics and practice games.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173. Requires Node 18 or newer.
+
+## What is in it
+
+- **Openings**: seven beginner courses (Italian Game, London System, Queen's Gambit, 1...e5, Caro-Kann, 1...d5, and famous traps), 30 lines in total. Study a line with move-by-move explanations, then practise it from memory. Spaced repetition brings back the lines you miss sooner and the ones you know later.
+- **Explorer**: look up any of about 3,800 named openings by name or ECO code, step through the opening tree, and turn on the engine to see its evaluation and best move.
+- **Play**: play against Stockfish at seven levels, from any starting position (for example the end of a line you just learned). Includes hints, take-backs and an evaluation bar.
+- **Puzzles**: about 2,400 tactics puzzles rated 400 to 1800, picked to match your puzzle rating and filterable by theme.
+
+Progress is stored in the browser's local storage. Use the backup buttons on the home page to save or move it.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/data/courses.ts` | The opening courses. Add a line by writing its moves with `{comments}`. |
+| `src/data/openings.json`, `src/data/puzzles.json` | Generated data (see below). |
+| `src/lib/` | Spaced repetition, storage, the Stockfish wrapper, opening book and puzzle logic. |
+| `src/components/`, `src/pages/` | The board, the trainer and the five pages. |
+| `scripts/` | Data generation and the script that copies Stockfish into `public/engine`. |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the app with hot reload. |
+| `npm run build` | Typecheck and build to `dist/`. |
+| `npm test` | Run the unit tests. They check that every course line and every bundled puzzle is legal. |
+| `npm run data` | Regenerate the opening book from the Lichess `chess-openings` dataset. |
+| `npm run data:puzzles` | Regenerate the puzzle set from the Lichess puzzle database (needs `curl` and `zstd`). |
+
+## Credits
+
+- Board: [chessground](https://github.com/lichess-org/chessground) (GPL-3.0). Rules: [chess.js](https://github.com/jhlywa/chess.js).
+- Engine: [Stockfish](https://stockfishchess.org/) via [stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0).
+- Opening names and puzzles: [Lichess open data](https://database.lichess.org/) (CC0).
