@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
 import { allLines, courses } from './courses';
+import book from './openings.json';
+import { epd } from '../lib/chess';
 
 describe('opening courses', () => {
   it('parses every line into legal moves', () => {
@@ -17,6 +19,19 @@ describe('opening courses', () => {
     for (const line of allLines) {
       const lastMover = line.moves.length % 2 === 1 ? 'white' : 'black';
       expect(lastMover, line.id).toBe(line.side);
+    }
+  });
+
+  it('gives every line the ECO code of the deepest named position in the opening book', () => {
+    const positions = (book as unknown as { positions: Record<string, [number, unknown]> }).positions;
+    const names = (book as unknown as { names: [string, string, string][] }).names;
+    for (const line of allLines) {
+      let eco = '';
+      for (const m of line.moves) {
+        const idx = positions[epd(m.fenAfter)]?.[0] ?? -1;
+        if (idx >= 0) eco = names[idx][0];
+      }
+      expect(line.eco, line.id).toBe(eco);
     }
   });
 

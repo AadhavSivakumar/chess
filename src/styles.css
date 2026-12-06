@@ -505,6 +505,21 @@ button.move.current {
   border: 1px solid var(--border);
 }
 
+.badge.eco-code {
+  font-family: ui-monospace, monospace;
+  vertical-align: middle;
+}
+
+.references {
+  color: var(--muted);
+  padding-left: 1.2rem;
+  font-size: 0.93rem;
+}
+
+.references strong {
+  color: var(--text);
+}
+
 .box {
   background: var(--surface);
   border: 1px solid var(--border);

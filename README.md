@@ -17,7 +17,7 @@ Pushing to `main` deploys the app to GitHub Pages through `.github/workflows/dep
 
 ## What is in it
 
-- **Openings**: seven beginner courses (Italian Game, London System, Queen's Gambit, 1...e5, Caro-Kann, 1...d5, and famous traps), 30 lines in total. Study a line with move-by-move explanations, then practise it from memory. Spaced repetition brings back the lines you miss sooner and the ones you know later.
+- **Openings**: seven beginner courses (Italian Game, London System, Queen's Gambit, 1...e5, Caro-Kann, 1...d5, and famous traps), 30 lines in total. Every line carries its standard name and ECO code, with common alternative names. Study a line with move-by-move explanations, then practise it from memory. Spaced repetition brings back the lines you miss sooner and the ones you know later.
 - **Explorer**: look up any of about 3,800 named openings by name or ECO code, step through the opening tree, and turn on the engine to see its evaluation and best move.
 - **Play**: play against Stockfish at seven levels, from any starting position (for example the end of a line you just learned). Includes hints, take-backs and an evaluation bar.
 - **Puzzles**: about 2,400 tactics puzzles rated 400 to 1800, picked to match your puzzle rating and filterable by theme.
