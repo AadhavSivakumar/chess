@@ -1,3 +1,4 @@
+import { Catalogue } from './pages/Catalogue';
 import { Explorer } from './pages/Explorer';
 import { Home } from './pages/Home';
 import { Learn, dueLines } from './pages/Learn';
@@ -9,6 +10,7 @@ import { useStore } from './lib/store';
 const NAV: [string, string][] = [
   ['', 'Home'],
   ['learn', 'Openings'],
+  ['catalogue', 'Catalogue'],
   ['explorer', 'Explorer'],
   ['play', 'Play'],
   ['puzzles', 'Puzzles'],
@@ -26,6 +28,9 @@ export function App() {
     case 'learn':
     case 'review':
       page = <Learn path={route.path} />;
+      break;
+    case 'catalogue':
+      page = <Catalogue />;
       break;
     case 'explorer':
       page = <Explorer params={route.params} />;

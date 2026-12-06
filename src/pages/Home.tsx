@@ -89,6 +89,10 @@ export function Home() {
           <h3>Play a game</h3>
           <p>Try your openings against the engine at a level that suits you.</p>
         </a>
+        <a className="card" href="#/catalogue">
+          <h3>Browse the catalogue</h3>
+          <p>Every named opening and variation with its ECO code, grouped by family.</p>
+        </a>
         <a className="card" href="#/explorer">
           <h3>Explore openings</h3>
           <p>Look up any opening by name and step through its variations.</p>

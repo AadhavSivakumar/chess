@@ -682,3 +682,66 @@ button.move.current {
     flex-basis: 100%;
   }
 }
+
+/* Catalogue */
+.family {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 0.4rem;
+}
+
+.family summary,
+.volumes summary {
+  cursor: pointer;
+  padding: 0.6rem 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.family summary .small {
+  margin-left: auto;
+}
+
+.volumes {
+  padding: 0;
+  margin-bottom: 0.8rem;
+}
+
+.volumes ul {
+  padding: 0 1rem 0.8rem 2.2rem;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.volumes strong {
+  color: var(--text);
+}
+
+.variations {
+  border-top: 1px solid var(--border);
+  padding: 0.3rem 0.9rem 0.6rem;
+}
+
+.variation {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr auto;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--surface-2);
+}
+
+.variation:last-child {
+  border-bottom: none;
+}
+
+.variation a {
+  text-decoration: none;
+}
+
+.variation a:hover {
+  text-decoration: underline;
+}

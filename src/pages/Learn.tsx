@@ -173,6 +173,11 @@ export function Learn({ path }: { path: string[] }) {
         ))}
       </div>
 
+      <p className="muted">
+        These courses are a starting selection. The <a href="#/catalogue">catalogue</a> lists every named opening and
+        variation in the book.
+      </p>
+
       <h3>Names and further reading</h3>
       <p className="muted">
         Each line carries its standard name and its code from the Encyclopaedia of Chess Openings (ECO), the A00 to E99
