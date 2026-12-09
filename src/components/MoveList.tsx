@@ -5,9 +5,11 @@ interface Props {
   onSelect?: (cursor: number) => void;
   /** Ply offset when the list does not begin at move one. */
   startPly?: number;
+  /** Annotation shown after a move, keyed by index into `moves`. */
+  marks?: Record<number, { text: string; tone: string; title?: string }>;
 }
 
-export function MoveList({ moves, cursor, onSelect, startPly = 0 }: Props) {
+export function MoveList({ moves, cursor, onSelect, startPly = 0, marks }: Props) {
   if (!moves.length) return <p className="muted">No moves yet.</p>;
   return (
     <div className="move-list">
@@ -23,6 +25,11 @@ export function MoveList({ moves, cursor, onSelect, startPly = 0 }: Props) {
               onClick={() => onSelect?.(i + 1)}
             >
               {san}
+              {marks?.[i] && (
+                <sup className={`mark ${marks[i].tone}`} title={marks[i].title}>
+                  {marks[i].text}
+                </sup>
+              )}
             </button>
           </span>
         );

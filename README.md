@@ -20,6 +20,8 @@ Pushing to `main` deploys the app to GitHub Pages through `.github/workflows/dep
 - **Openings**: seven beginner courses (Italian Game, London System, Queen's Gambit, 1...e5, Caro-Kann, 1...d5, and famous traps), 30 lines in total. Every line carries its standard name and ECO code, with common alternative names. Study a line with move-by-move explanations, then practise it from memory. Spaced repetition brings back the lines you miss sooner and the ones you know later.
 - **Catalogue**: all 3,865 named openings and variations in the book, grouped into 149 opening families, each with its ECO code and defining moves.
 - **Explorer**: look up any of about 3,800 named openings by name or ECO code, step through the opening tree, and turn on the engine to see its evaluation and best move.
+- **Move Map**: click any piece to see every move it can make: which named opening each move leads into, the opening families further down that road, how the opponent usually answers, and the engine's evaluation and reply. Hover a move to see it and the expected answer as arrows.
+- **Coach**: play the engine while Stockfish grades each of your moves (book, best, excellent, good, inaccuracy, mistake, blunder) by how much it changed your winning chances. It explains what went wrong (the piece you hang, the mate you allow, the capture you missed), shows the better move and line, and can stop after mistakes so you can rewind and try again. Includes hints, an accuracy score and move-by-move review.
 - **Play**: play against Stockfish at seven levels, from any starting position (for example the end of a line you just learned). Includes hints, take-backs and an evaluation bar.
 - **Puzzles**: about 2,400 tactics puzzles rated 400 to 1800, picked to match your puzzle rating and filterable by theme.
 
@@ -32,7 +34,7 @@ Progress is stored in the browser's local storage. Use the backup buttons on the
 | `src/data/courses.ts` | The opening courses. Add a line by writing its moves with `{comments}`. |
 | `src/data/openings.json`, `src/data/puzzles.json` | Generated data (see below). |
 | `src/lib/` | Spaced repetition, storage, the Stockfish wrapper, opening book and puzzle logic. |
-| `src/components/`, `src/pages/` | The board, the trainer and the five pages. |
+| `src/components/`, `src/pages/` | The board, the trainer and the pages. |
 | `scripts/` | Data generation and the script that copies Stockfish into `public/engine`. |
 
 ## Commands

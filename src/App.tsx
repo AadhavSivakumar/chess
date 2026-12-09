@@ -1,7 +1,9 @@
 import { Catalogue } from './pages/Catalogue';
+import { Coach } from './pages/Coach';
 import { Explorer } from './pages/Explorer';
 import { Home } from './pages/Home';
 import { Learn, dueLines } from './pages/Learn';
+import { MoveMap } from './pages/MoveMap';
 import { Play } from './pages/Play';
 import { Puzzles } from './pages/Puzzles';
 import { useRoute } from './lib/router';
@@ -12,6 +14,8 @@ const NAV: [string, string][] = [
   ['learn', 'Openings'],
   ['catalogue', 'Catalogue'],
   ['explorer', 'Explorer'],
+  ['map', 'Move Map'],
+  ['coach', 'Coach'],
   ['play', 'Play'],
   ['puzzles', 'Puzzles'],
 ];
@@ -34,6 +38,12 @@ export function App() {
       break;
     case 'explorer':
       page = <Explorer params={route.params} />;
+      break;
+    case 'map':
+      page = <MoveMap params={route.params} />;
+      break;
+    case 'coach':
+      page = <Coach params={route.params} />;
       break;
     case 'play':
       page = <Play params={route.params} />;

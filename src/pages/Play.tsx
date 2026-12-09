@@ -4,30 +4,10 @@ import { Board, type Arrow } from '../components/Board';
 import { EvalBar } from '../components/EvalBar';
 import { MoveList } from '../components/MoveList';
 import { colorOf, gameResult, parseUci, replay, type Color } from '../lib/chess';
-import { formatEval, getEngine, useEvaluation } from '../lib/engine';
+import { formatEval, useEvaluation } from '../lib/engine';
+import { LEVELS, engineMove, saveLevel, savedLevel } from '../lib/levels';
 import { identifyOpening, useBook } from '../lib/openings';
 import { explorerLink } from '../lib/router';
-
-interface Level {
-  name: string;
-  /** Chance of playing a random legal move instead of asking the engine. */
-  blunder: number;
-  skill: number;
-  depth?: number;
-  movetime?: number;
-}
-
-const LEVELS: Level[] = [
-  { name: '1 · First steps', blunder: 0.4, skill: 0, depth: 1 },
-  { name: '2 · Beginner', blunder: 0.2, skill: 0, depth: 2 },
-  { name: '3 · Casual', blunder: 0.08, skill: 0, depth: 4 },
-  { name: '4 · Improving', blunder: 0, skill: 3, depth: 6 },
-  { name: '5 · Club player', blunder: 0, skill: 8, depth: 10 },
-  { name: '6 · Strong', blunder: 0, skill: 14, movetime: 600 },
-  { name: '7 · Full strength', blunder: 0, skill: 20, movetime: 1200 },
-];
-
-const LEVEL_KEY = 'chess-trainer:level';
 
 function parseStart(param: string | null): string[] {
   if (!param) return [];
@@ -46,7 +26,7 @@ export function Play({ params }: { params: URLSearchParams }) {
 
   const [moves, setMoves] = useState<string[]>(start);
   const [side, setSide] = useState<Color>(sideParam === 'black' ? 'black' : 'white');
-  const [level, setLevel] = useState(() => Number(localStorage.getItem(LEVEL_KEY) ?? 1));
+  const [level, setLevel] = useState(savedLevel);
   const [showEval, setShowEval] = useState(false);
   const [hint, setHint] = useState(false);
   const [resigned, setResigned] = useState(false);
@@ -80,24 +60,11 @@ export function Play({ params }: { params: URLSearchParams }) {
   useEffect(() => {
     if (over || turn === side) return;
     const id = gameId.current;
-    const cfg = LEVELS[level] ?? LEVELS[1];
     const started = Date.now();
     let cancelled = false;
     setThinking(true);
 
-    const choose = async (): Promise<string | undefined> => {
-      const legal = new Chess(fen).moves();
-      if (Math.random() < cfg.blunder) return legal[Math.floor(Math.random() * legal.length)];
-      const ev = await getEngine('play').search(fen, {
-        skill: cfg.skill,
-        depth: cfg.depth,
-        movetime: cfg.movetime,
-      });
-      if (!ev.best) return legal[0];
-      return new Chess(fen).move(parseUci(ev.best)).san;
-    };
-
-    choose().then((san) => {
+    engineMove(fen, level).then((san) => {
       // Keep a natural rhythm: never answer instantly.
       const wait = Math.max(0, 500 - (Date.now() - started));
       setTimeout(() => {
@@ -173,7 +140,7 @@ export function Play({ params }: { params: URLSearchParams }) {
                 onChange={(e) => {
                   const v = Number(e.target.value);
                   setLevel(v);
-                  localStorage.setItem(LEVEL_KEY, String(v));
+                  saveLevel(v);
                 }}
               >
                 {LEVELS.map((l, i) => (

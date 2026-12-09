@@ -25,6 +25,10 @@ interface Props {
   onMove?: (from: string, to: string, promotion?: string) => boolean;
   lastMove?: [string, string] | null;
   arrows?: Arrow[];
+  /** Called when the user selects a piece, or with null when the selection is cleared. */
+  onSelect?: (square: string | null) => void;
+  /** Square to select from outside the board. */
+  selected?: string | null;
 }
 
 const PROMOTION_PIECES = [
@@ -64,6 +68,11 @@ export function Board(props: Props) {
       brush: a.color ?? 'green',
     }));
     api.current.setAutoShapes(shapes);
+    if (p.selected !== undefined && (api.current.state.selected ?? null) !== p.selected) {
+      // Clear first so selecting a square is never read as a move to it.
+      api.current.selectSquare(null);
+      if (p.selected) api.current.selectSquare(p.selected as Key);
+    }
   };
 
   const submit = (from: string, to: string, promo?: string) => {
@@ -84,6 +93,10 @@ export function Board(props: Props) {
         },
       },
       premovable: { enabled: false },
+      events: {
+        // Chessground calls this before it updates the selection, and asynchronously.
+        select: () => latest.current.onSelect?.(api.current?.state.selected ?? null),
+      },
       animation: { duration: 180 },
       highlight: { lastMove: true, check: true },
     });
@@ -102,7 +115,7 @@ export function Board(props: Props) {
     setPromotion(null);
     sync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.fen, props.orientation, props.movable, arrowKey, lastKey]);
+  }, [props.fen, props.orientation, props.movable, arrowKey, lastKey, props.selected]);
 
   return (
     <div className="board-frame">

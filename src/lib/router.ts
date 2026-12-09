@@ -29,3 +29,8 @@ export const playLink = (sans: string[], side?: 'white' | 'black') =>
   `#/play?moves=${encodeURIComponent(sans.join(' '))}${side ? `&side=${side}` : ''}`;
 
 export const explorerLink = (sans: string[]) => `#/explorer?moves=${encodeURIComponent(sans.join(' '))}`;
+
+export const coachLink = (sans: string[], side?: 'white' | 'black') =>
+  `#/coach?moves=${encodeURIComponent(sans.join(' '))}${side ? `&side=${side}` : ''}`;
+
+export const mapLink = (sans: string[]) => `#/map?moves=${encodeURIComponent(sans.join(' '))}`;

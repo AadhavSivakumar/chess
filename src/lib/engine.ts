@@ -16,6 +16,8 @@ export interface SearchOptions {
   movetime?: number;
   /** Stockfish "Skill Level", 0-20. */
   skill?: number;
+  /** Stop the search in progress first (default). Queued analysis passes false. */
+  interrupt?: boolean;
 }
 
 /** Thin promise wrapper around a Stockfish Web Worker speaking UCI. */
@@ -47,7 +49,7 @@ export class Engine {
    * which then resolves early with whatever it had found.
    */
   search(fen: string, opts: SearchOptions, onInfo?: (e: Evaluation) => void): Promise<Evaluation> {
-    this.worker.postMessage('stop');
+    if (opts.interrupt !== false) this.worker.postMessage('stop');
     const run = () =>
       new Promise<Evaluation>((resolve) => {
         const sign = fen.split(' ')[1] === 'b' ? -1 : 1;
@@ -96,8 +98,32 @@ export class Engine {
 const engines: Record<string, Engine> = {};
 
 /** Separate workers for playing and analysing so they never interrupt each other. */
-export function getEngine(role: 'play' | 'analysis'): Engine {
+export function getEngine(role: 'play' | 'analysis' | 'queue'): Engine {
   return (engines[role] ??= new Engine());
+}
+
+const analysed = new Map<string, Evaluation>();
+let pending: Promise<unknown> = Promise.resolve();
+
+/**
+ * Analyses positions one at a time on their own engine, each to the full
+ * depth, and remembers the results. A queued request whose `wanted` returns
+ * false by the time its turn comes is skipped and resolves to null.
+ */
+export function analyse(fen: string, depth: number, wanted: () => boolean = () => true): Promise<Evaluation | null> {
+  const key = `${depth} ${fen}`;
+  const known = analysed.get(key);
+  if (known) return Promise.resolve(known);
+  const run = pending.then(async () => {
+    const done = analysed.get(key);
+    if (done) return done;
+    if (!wanted()) return null;
+    const ev = await getEngine('queue').search(fen, { depth, interrupt: false });
+    analysed.set(key, ev);
+    return ev;
+  });
+  pending = run.catch(() => {});
+  return run;
 }
 
 /** Live evaluation of a position while `enabled` is true. */

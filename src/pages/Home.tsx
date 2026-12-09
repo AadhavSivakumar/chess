@@ -85,6 +85,14 @@ export function Home() {
           <h3>Solve puzzles</h3>
           <p>Tactics matched to your rating: forks, pins, mates and more.</p>
         </a>
+        <a className="card" href="#/coach">
+          <h3>Play with a coach</h3>
+          <p>Every move gets a grade, with better moves suggested and the chance to rewind and try again.</p>
+        </a>
+        <a className="card" href="#/map">
+          <h3>Move map</h3>
+          <p>Click a piece to see which opening each of its moves leads into and how the opponent answers.</p>
+        </a>
         <a className="card" href="#/play">
           <h3>Play a game</h3>
           <p>Try your openings against the engine at a level that suits you.</p>

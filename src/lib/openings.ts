@@ -38,7 +38,8 @@ export function useBook(): Book | null {
   return book;
 }
 
-function nameAt(book: Book, fen: string): OpeningName | undefined {
+/** The opening named at exactly this position, if any. */
+export function nameAt(book: Book, fen: string): OpeningName | undefined {
   const idx = book.positions[epd(fen)]?.[0] ?? -1;
   if (idx < 0) return undefined;
   const [eco, name] = book.names[idx];
@@ -79,4 +80,25 @@ export function searchOpenings(book: Book, query: string, limit = 40) {
   }
   // Shorter lines first: the base opening before its sub-variations.
   return hits.sort((a, b) => a.moves.length - b.moves.length).slice(0, limit);
+}
+
+/** Number of named lines that pass through a position (transpositions included). */
+export function linesThrough(book: Book, fen: string): number {
+  const node = book.positions[epd(fen)];
+  if (!node) return 0;
+  const below = Object.values(node[1]).reduce((a, b) => a + b, 0);
+  return below + (node[0] >= 0 ? 1 : 0);
+}
+
+/** Opening families whose named lines start with these moves, most lines first. */
+export function familiesAfter(book: Book, sans: string[]): { family: string; lines: number }[] {
+  const prefix = sans.join(' ');
+  const counts = new Map<string, number>();
+  for (const [, name, moves] of book.names) {
+    if (moves === prefix || moves.startsWith(`${prefix} `)) {
+      const family = name.split(':')[0];
+      counts.set(family, (counts.get(family) ?? 0) + 1);
+    }
+  }
+  return [...counts].map(([family, lines]) => ({ family, lines })).sort((a, b) => b.lines - a.lines);
 }

@@ -745,3 +745,218 @@ button.move.current {
 .variation a:hover {
   text-decoration: underline;
 }
+
+/* Move map */
+.piece-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.4rem;
+}
+
+.piece-picker button {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  text-align: left;
+}
+
+.piece-picker button > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.piece-picker strong::first-letter {
+  text-transform: uppercase;
+}
+
+.glyph {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 32rem;
+  overflow-y: auto;
+}
+
+.option {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+}
+
+.option.hovered {
+  border-color: #4a90d9;
+}
+
+.option p {
+  margin: 0.35rem 0 0;
+}
+
+.option-head {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.option-head .san {
+  min-width: 3.8rem;
+  padding: 0.3rem 0.5rem;
+}
+
+.option-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.option-eval {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+  align-items: baseline;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.reply {
+  color: var(--muted);
+}
+
+.reply strong,
+.text {
+  color: var(--text);
+}
+
+button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+/* Coach */
+.review {
+  background: var(--surface-2);
+  border-left: 4px solid var(--border);
+  border-radius: 4px;
+  padding: 0.7rem 0.9rem;
+  margin: 0.8rem 0;
+}
+
+.review.good {
+  border-left-color: var(--accent);
+}
+
+.review.ok {
+  border-left-color: var(--warn);
+}
+
+.review.bad {
+  border-left-color: var(--bad);
+}
+
+.review p {
+  margin: 0.4rem 0 0;
+}
+
+.review .row {
+  margin-bottom: 0;
+}
+
+.review-head {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.review-head > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.grade {
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.3rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--border);
+}
+
+.grade.good {
+  background: var(--accent-dark);
+}
+
+.grade.ok {
+  background: #8a6420;
+}
+
+.grade.bad {
+  background: #9c3426;
+}
+
+.mark {
+  margin-left: 0.1rem;
+  font-size: 0.7rem;
+}
+
+.mark.good {
+  color: var(--accent);
+}
+
+.mark.ok {
+  color: var(--warn);
+}
+
+.mark.bad {
+  color: var(--bad);
+}
+
+.scorecard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.8rem 0;
+}
+
+.scorecard > div {
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 4.5rem;
+}
+
+.scorecard span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.scorecard .good strong {
+  color: var(--accent);
+}
+
+.scorecard .ok strong {
+  color: var(--warn);
+}
+
+.scorecard .bad strong {
+  color: var(--bad);
+}
