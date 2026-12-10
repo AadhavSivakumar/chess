@@ -22,16 +22,18 @@ describe('opening courses', () => {
     }
   });
 
-  it('gives every line the ECO code of the deepest named position in the opening book', () => {
+  it('names every line after the deepest named position in the opening book (chess.com names)', () => {
     const positions = (book as unknown as { positions: Record<string, [number, unknown]> }).positions;
     const names = (book as unknown as { names: [string, string, string][] }).names;
     for (const line of allLines) {
       let eco = '';
+      let name = '';
       for (const m of line.moves) {
         const idx = positions[epd(m.fenAfter)]?.[0] ?? -1;
-        if (idx >= 0) eco = names[idx][0];
+        if (idx >= 0) [eco, name] = names[idx];
       }
       expect(line.eco, line.id).toBe(eco);
+      expect(line.name, line.id).toBe(name);
     }
   });
 

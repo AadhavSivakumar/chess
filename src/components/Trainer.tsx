@@ -139,7 +139,6 @@ export function Trainer({ line, drillFirst, nextLabel, onNext }: Props) {
         <h2>
           {line.name} <span className="badge eco-code">{line.eco}</span>
         </h2>
-        {line.aka && <p className="muted small">Also known as: {line.aka}</p>}
         <p className="muted">
           You play {line.side}. {line.summary}
         </p>

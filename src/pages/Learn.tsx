@@ -6,7 +6,6 @@ import { useStore } from '../lib/store';
 import { navigate } from '../lib/router';
 
 const REFERENCES: [string, string][] = [
-  ['Encyclopaedia of Chess Openings', '(Chess Informant, five volumes A to E). The source of the ECO codes.'],
   ['Fundamental Chess Openings', 'by Paul van der Sterren (Gambit, 2009). One volume that explains the ideas; the best fit for a beginner.'],
   ['Modern Chess Openings, 15th edition', 'by Nick de Firmian (2008). The classic one-volume reference, known as MCO.'],
   ["Nunn's Chess Openings", 'by John Nunn, Graham Burgess, John Emms and Joe Gallagher (1999). Dense tables of lines, known as NCO.'],
@@ -70,7 +69,6 @@ function CourseView({ course }: { course: Course }) {
                 <strong>{line.name}</strong>
                 <span className="badge eco-code">{line.eco}</span>
                 {course.side === 'both' && <span className={`badge side-${line.side}`}>As {line.side}</span>}
-                {line.aka && <p className="muted small">Also known as: {line.aka}</p>}
                 <p className="muted">{line.summary}</p>
               </div>
               <span className={`badge ${isDue(card) ? 'due' : card ? 'ok' : ''}`}>{describeDue(card)}</span>
@@ -180,10 +178,8 @@ export function Learn({ path }: { path: string[] }) {
 
       <h3>Names and further reading</h3>
       <p className="muted">
-        Each line carries its standard name and its code from the Encyclopaedia of Chess Openings (ECO), the A00 to E99
-        classification used by databases and opening books. Names differ a little between authors, so common
-        alternatives are listed as "also known as". These are the standard references if you want to study a line in
-        depth:
+        Opening names and ECO codes throughout the app are the ones chess.com uses, so what you learn here matches what
+        you see after your games there. For deeper study of a line, these are the standard opening books:
       </p>
       <ul className="references">
         {REFERENCES.map(([title, detail]) => (

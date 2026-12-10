@@ -18,8 +18,8 @@ Pushing to `main` deploys the app to GitHub Pages through `.github/workflows/dep
 ## What is in it
 
 - **Openings**: seven beginner courses (Italian Game, London System, Queen's Gambit, 1...e5, Caro-Kann, 1...d5, and famous traps), 30 lines in total. Every line carries its standard name and ECO code, with common alternative names. Study a line with move-by-move explanations, then practise it from memory. Spaced repetition brings back the lines you miss sooner and the ones you know later.
-- **Catalogue**: all 3,865 named openings and variations in the book, grouped into 149 opening families, each with its ECO code and defining moves.
-- **Explorer**: look up any of about 3,800 named openings by name or ECO code, step through the opening tree, and turn on the engine to see its evaluation and best move.
+- **Catalogue**: all 2,644 named openings and variations in the book (chess.com's names), grouped into 97 opening families, each with its ECO code and defining moves.
+- **Explorer**: look up any of about 2,600 named openings by name or ECO code, step through the opening tree, and turn on the engine to see its evaluation and best move.
 - **Move Map**: click any piece to see every move it can make: which named opening each move leads into, the opening families further down that road, how the opponent usually answers, and the engine's evaluation and reply. Hover a move to see it and the expected answer as arrows.
 - **Gauntlets**: five runs of challenges (early queen attacks, Italian Game traps, tricky gambits against White, basic defenses as Black, basic setups as White). The opponent plays a known opening or trap and you must find the standard defense at each turn, with three lives per run. Moves the engine rates as equally good are accepted, with the usual move shown. Every taught move is checked with Stockfish by `npx vite-node scripts/check-gauntlets.ts`.
 - **Coach**: play the engine while Stockfish grades each of your moves (book, best, excellent, good, inaccuracy, mistake, blunder) by how much it changed your winning chances. It explains what went wrong (the piece you hang, the mate you allow, the capture you missed), shows the better move and line, and can stop after mistakes so you can rewind and try again. Includes hints, an accuracy score and move-by-move review.
@@ -45,11 +45,13 @@ Progress is stored in the browser's local storage. Use the backup buttons on the
 | `npm run dev` | Start the app with hot reload. |
 | `npm run build` | Typecheck and build to `dist/`. |
 | `npm test` | Run the unit tests. They check that every course line and every bundled puzzle is legal. |
-| `npm run data` | Regenerate the opening book from the Lichess `chess-openings` dataset. |
+| `npm run data` | Rebuild the opening book from `data/chesscom-openings.tsv`. |
+| `python3 scripts/fetch-chesscom-openings.py` | Re-crawl chess.com's public opening pages into that TSV (slow, about two hours; resumable). Then run `npm run data` and `npx vite-node scripts/sync-course-names.ts` to rename course lines. |
 | `npm run data:puzzles` | Regenerate the puzzle set from the Lichess puzzle database (needs `curl` and `zstd`). |
 
 ## Credits
 
 - Board: [chessground](https://github.com/lichess-org/chessground) (GPL-3.0). Rules: [chess.js](https://github.com/jhlywa/chess.js).
 - Engine: [Stockfish](https://stockfishchess.org/) via [stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0).
-- Opening names and puzzles: [Lichess open data](https://database.lichess.org/) (CC0).
+- Opening names and ECO codes: [chess.com's opening pages](https://www.chess.com/openings).
+- Puzzles: [Lichess open data](https://database.lichess.org/) (CC0).
