@@ -1,6 +1,7 @@
 import { Catalogue } from './pages/Catalogue';
 import { Coach } from './pages/Coach';
 import { Explorer } from './pages/Explorer';
+import { Gauntlets } from './pages/Gauntlets';
 import { Home } from './pages/Home';
 import { Learn, dueLines } from './pages/Learn';
 import { MoveMap } from './pages/MoveMap';
@@ -16,6 +17,7 @@ const NAV: [string, string][] = [
   ['explorer', 'Explorer'],
   ['map', 'Move Map'],
   ['coach', 'Coach'],
+  ['gauntlets', 'Gauntlets'],
   ['play', 'Play'],
   ['puzzles', 'Puzzles'],
 ];
@@ -44,6 +46,9 @@ export function App() {
       break;
     case 'coach':
       page = <Coach params={route.params} />;
+      break;
+    case 'gauntlets':
+      page = <Gauntlets path={route.path} />;
       break;
     case 'play':
       page = <Play params={route.params} />;

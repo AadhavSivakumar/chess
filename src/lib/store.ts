@@ -8,10 +8,19 @@ export interface AppState {
   puzzles: Record<string, boolean>;
   /** Local date (YYYY-MM-DD) -> number of drills and puzzles completed. */
   activity: Record<string, number>;
+  /** Gauntlet id -> best run. */
+  gauntlets: Record<string, GauntletRecord>;
+}
+
+export interface GauntletRecord {
+  /** Most challenges cleared in one run. */
+  best: number;
+  /** Fewest lives lost in a completed run, if completed. */
+  completedLosing?: number;
 }
 
 const KEY = 'chess-trainer:v1';
-const initial: AppState = { cards: {}, puzzleRating: 600, puzzles: {}, activity: {} };
+const initial: AppState = { cards: {}, puzzleRating: 600, puzzles: {}, activity: {}, gauntlets: {} };
 
 function load(): AppState {
   try {

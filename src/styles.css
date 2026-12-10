@@ -960,3 +960,46 @@ button.link {
 .scorecard .bad strong {
   color: var(--bad);
 }
+
+/* Gauntlets */
+.gauntlet-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.challenge-dots {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.challenge-dots span {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.challenge-dots span.current {
+  background: var(--warn);
+}
+
+.challenge-dots span.done {
+  background: var(--accent);
+}
+
+.lives {
+  color: var(--bad);
+  font-size: 1.2rem;
+  letter-spacing: 0.1rem;
+}
+
+.lives .lost {
+  color: var(--border);
+}
+
+.move-text {
+  font-weight: 600;
+  padding: 0.1rem 0.35rem;
+}

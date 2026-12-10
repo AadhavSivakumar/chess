@@ -85,6 +85,10 @@ export function Home() {
           <h3>Solve puzzles</h3>
           <p>Tactics matched to your rating: forks, pins, mates and more.</p>
         </a>
+        <a className="card" href="#/gauntlets">
+          <h3>Run a gauntlet</h3>
+          <p>Face Scholar's Mate, the Fried Liver, tricky gambits and popular openings. Find the right defense with three lives.</p>
+        </a>
         <a className="card" href="#/coach">
           <h3>Play with a coach</h3>
           <p>Every move gets a grade, with better moves suggested and the chance to rewind and try again.</p>
