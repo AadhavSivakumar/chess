@@ -10,6 +10,10 @@ export interface AppState {
   activity: Record<string, number>;
   /** Gauntlet id -> best run. */
   gauntlets: Record<string, GauntletRecord>;
+  /** Drill id -> fewest moves used to complete it. */
+  drills: Record<string, number>;
+  /** Learning-path task id -> ticked off by hand. */
+  checks: Record<string, boolean>;
 }
 
 export interface GauntletRecord {
@@ -20,7 +24,7 @@ export interface GauntletRecord {
 }
 
 const KEY = 'chess-trainer:v1';
-const initial: AppState = { cards: {}, puzzleRating: 600, puzzles: {}, activity: {}, gauntlets: {} };
+const initial: AppState = { cards: {}, puzzleRating: 600, puzzles: {}, activity: {}, gauntlets: {}, drills: {}, checks: {} };
 
 function load(): AppState {
   try {

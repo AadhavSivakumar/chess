@@ -14,10 +14,11 @@ import { getState, logActivity, update, useStore } from '../lib/store';
 
 type Status = 'solving' | 'solved';
 
-export function Puzzles() {
+export function Puzzles({ params }: { params?: URLSearchParams }) {
   const store = useStore();
+  const linkedTheme = params?.get('theme') ?? '';
   const [all, setAll] = useState<Puzzle[] | null>(null);
-  const [theme, setTheme] = useState('');
+  const [theme, setTheme] = useState(linkedTheme);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [played, setPlayed] = useState(0);
   const [status, setStatus] = useState<Status>('solving');
@@ -44,12 +45,14 @@ export function Puzzles() {
     loadPuzzles().then((list) => {
       if (!live) return;
       setAll(list);
-      load(list, '');
+      setTheme(linkedTheme);
+      load(list, linkedTheme);
     });
     return () => {
       live = false;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkedTheme]);
 
   const chess = useMemo(() => (puzzle ? positionAfter(puzzle, played) : null), [puzzle, played]);
   const side = puzzle ? opposite(colorOf(puzzle.fen.split(' ')[1] as 'w' | 'b')) : 'white';

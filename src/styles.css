@@ -143,10 +143,19 @@ p {
 .board-col.with-eval {
   display: flex;
   gap: 8px;
+  /* Safari lets a stretched flex item override aspect-ratio, so the board
+     sizes itself and the eval bar stretches to match it. */
+  align-items: flex-start;
 }
 
 .board-col.with-eval .board-frame {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: flex-start;
+}
+
+.board-col.with-eval .eval-bar {
+  align-self: stretch;
 }
 
 .panel {
@@ -172,6 +181,36 @@ p {
 
 .board cg-board {
   border-radius: 4px;
+}
+
+/* Coordinates sit inside the corner squares, so they never spill past the
+   board's edge (which made the page scroll sideways on phones). */
+.board coords.files {
+  left: 0;
+  bottom: 1px;
+  width: 100%;
+  text-transform: none;
+}
+
+.board coords.files coord {
+  flex: 1 1 0;
+  text-align: right;
+  padding-right: 3px;
+}
+
+.board coords.ranks {
+  left: 3px;
+  top: 1px;
+}
+
+.board coords.ranks coord {
+  flex: 1 1 0;
+  transform: none;
+}
+
+.board coords {
+  font-size: clamp(9px, 2.4vw, 12px);
+  font-weight: 600;
 }
 
 .promotion {
@@ -681,6 +720,36 @@ button.move.current {
     max-width: 100%;
     flex-basis: 100%;
   }
+  .panel {
+    min-width: 0;
+    flex-basis: 100%;
+    padding: 0.9rem;
+  }
+  .eval-bar {
+    width: 20px;
+  }
+  .eval-label {
+    font-size: 0.55rem;
+  }
+  /* One swipeable row of links instead of three wrapped rows above the board. */
+  .nav nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .nav {
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .nav nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav nav a {
+    flex: none;
+  }
 }
 
 /* Catalogue */
@@ -1002,4 +1071,232 @@ button.link {
 .move-text {
   font-weight: 600;
   padding: 0.1rem 0.35rem;
+}
+
+/* Drills */
+.tips {
+  padding-left: 1.2rem;
+  margin: 0.4rem 0 0;
+}
+
+.tips li {
+  margin-bottom: 0.4rem;
+}
+
+/* Learning path */
+.path-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin: 1rem 0 1.5rem;
+}
+
+.meter {
+  flex: 1 1 200px;
+  height: 10px;
+  background: var(--surface-2);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.units {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem;
+}
+
+.unit {
+  position: relative;
+  padding-left: 2.6rem;
+  padding-bottom: 1.2rem;
+}
+
+.unit::before {
+  content: '';
+  position: absolute;
+  left: 0.95rem;
+  top: 2.2rem;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.unit:last-child::before {
+  display: none;
+}
+
+.unit-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-left: -2.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.unit-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.unit-head p {
+  margin: 0.1rem 0 0;
+}
+
+.unit-num {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+}
+
+.unit.done .unit-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.lesson {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.lesson.current {
+  border-color: var(--accent);
+}
+
+.lesson summary {
+  cursor: pointer;
+  padding: 0.7rem 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  list-style: none;
+}
+
+.lesson summary::-webkit-details-marker {
+  display: none;
+}
+
+.lesson-num {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--surface-2);
+}
+
+.lesson.done .lesson-num {
+  background: var(--accent);
+  color: #fff;
+}
+
+.lesson-title {
+  flex: 1;
+  font-weight: 600;
+}
+
+.lesson-body {
+  padding: 0 1rem 1rem;
+}
+
+.lesson-body > p {
+  line-height: 1.55;
+}
+
+.keys {
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  margin: 0.8rem 0;
+}
+
+.keys ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.tasks {
+  list-style: none;
+  padding: 0;
+  margin: 0.8rem 0;
+}
+
+.tasks li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.tasks li .tick,
+.tasks li input {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  border-radius: 4px;
+  border: 2px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  color: #fff;
+}
+
+.tasks li.complete .tick {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tasks li.complete .task-label {
+  color: var(--muted);
+}
+
+.task-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.tasks .button {
+  flex: none;
+  padding: 0.25rem 0.8rem;
+}
+
+.sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.6rem;
+}
+
+.source {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.source p {
+  margin: 0.3rem 0 0;
 }

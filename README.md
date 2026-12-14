@@ -17,14 +17,16 @@ Pushing to `main` deploys the app to GitHub Pages through `.github/workflows/dep
 
 ## What is in it
 
-- **Openings**: seven beginner courses (Italian Game, London System, Queen's Gambit, 1...e5, Caro-Kann, 1...d5, and famous traps), 30 lines in total. Every line carries its standard name and ECO code, with common alternative names. Study a line with move-by-move explanations, then practise it from memory. Spaced repetition brings back the lines you miss sooner and the ones you know later.
+- **Learning path**: nine units and 19 lessons in a set order: check and safety, the basic checkmates, opening principles, core tactics, opening traps, king-and-pawn endings, a beginner repertoire, rook endgames, then playing and reviewing games. Each lesson has a short explanation, rules of thumb, and tasks in the rest of the app (puzzles by theme, drills, courses, gauntlets). The tasks tick themselves off as you complete them. The order and content follow Bobby Fischer Teaches Chess, Capablanca's Chess Fundamentals, Chernev's Logical Chess: Move by Move, Seirawan's Winning Chess Tactics, Silman's Complete Endgame Course, the Steps Method, chess.com's beginner study guides (NM Dane Mattson, NM Robert Ramirez), and Lichess Practice. All of these are listed on the page.
+- **Endgame drills**: eight positions you play out against Stockfish at full strength. They cover the queen, two-rook and rook mates, the rule of the square, the king in front of its pawn, the opposition, and the Lucena and Philidor positions. Every move is checked: a stalemate or a move that throws away the win (or the draw) ends the attempt and shows the better move.
+- **Openings**: seven beginner courses (Italian Game, London System, Queen's Gambit, 1...e5, Caro-Kann, 1...d5, and famous traps), 30 lines in total. Every line carries chess.com's name and ECO code for the position it reaches. Study a line with move-by-move explanations, then practise it from memory. Spaced repetition brings back the lines you miss sooner and the ones you know later.
 - **Catalogue**: all 2,644 named openings and variations in the book (chess.com's names), grouped into 97 opening families, each with its ECO code and defining moves.
 - **Explorer**: look up any of about 2,600 named openings by name or ECO code, step through the opening tree, and turn on the engine to see its evaluation and best move.
 - **Move Map**: click any piece to see every move it can make: which named opening each move leads into, the opening families further down that road, how the opponent usually answers, and the engine's evaluation and reply. Hover a move to see it and the expected answer as arrows.
 - **Gauntlets**: five runs of challenges (early queen attacks, Italian Game traps, tricky gambits against White, basic defenses as Black, basic setups as White). The opponent plays a known opening or trap and you must find the standard defense at each turn, with three lives per run. Moves the engine rates as equally good are accepted, with the usual move shown. Every taught move is checked with Stockfish by `npx vite-node scripts/check-gauntlets.ts`.
 - **Coach**: play the engine while Stockfish grades each of your moves (book, best, excellent, good, inaccuracy, mistake, blunder) by how much it changed your winning chances. It explains what went wrong (the piece you hang, the mate you allow, the capture you missed), shows the better move and line, and can stop after mistakes so you can rewind and try again. Includes hints, an accuracy score and move-by-move review.
 - **Play**: play against Stockfish at seven levels, from any starting position (for example the end of a line you just learned). Includes hints, take-backs and an evaluation bar.
-- **Puzzles**: about 2,400 tactics puzzles rated 400 to 1800, picked to match your puzzle rating and filterable by theme.
+- **Puzzles**: about 2,400 tactics puzzles rated 400 to 1800, picked to match your puzzle rating and filterable by theme (link straight to a theme with `#/puzzles?theme=fork`).
 
 Progress is stored in the browser's local storage. Use the backup buttons on the home page to save or move it.
 
@@ -33,6 +35,8 @@ Progress is stored in the browser's local storage. Use the backup buttons on the
 | Path | Purpose |
 | --- | --- |
 | `src/data/courses.ts` | The opening courses. Add a line by writing its moves with `{comments}`. |
+| `src/data/path.ts` | The learning path: units, lessons, tasks and sources. |
+| `src/data/drills.ts` | Endgame drill positions, goals and technique notes. |
 | `src/data/openings.json`, `src/data/puzzles.json` | Generated data (see below). |
 | `src/lib/` | Spaced repetition, storage, the Stockfish wrapper, opening book and puzzle logic. |
 | `src/components/`, `src/pages/` | The board, the trainer and the pages. |

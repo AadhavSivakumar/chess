@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { allLines, courses } from '../data/courses';
 import { exportData, importData, streak, useStore } from '../lib/store';
+import { allLessons } from '../data/path';
 import { dueLines } from './Learn';
+import { useNextLesson } from './Path';
 
 const PRINCIPLES: [string, string][] = [
   ['Control the centre', 'Start with a centre pawn (e4 or d4). Pieces in the centre reach both sides of the board.'],
@@ -21,6 +23,7 @@ export function Home() {
   const learned = allLines.filter((l) => cards[l.id]).length;
   const nextNew = courses.flatMap((c) => c.lines.map((l) => ({ c, l }))).find(({ l }) => !cards[l.id]);
   const solved = Object.values(puzzles).filter(Boolean).length;
+  const nextLesson = useNextLesson();
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportData()], { type: 'application/json' }));
@@ -67,6 +70,14 @@ export function Home() {
 
       <h3>Today</h3>
       <div className="grid">
+        <a className="card accent" href="#/path">
+          <h3>{nextLesson ? `Learning path · lesson ${nextLesson.index + 1} of ${allLessons.length}` : 'Learning path'}</h3>
+          <p>
+            {nextLesson
+              ? `Next: ${nextLesson.lesson.title}. ${nextLesson.done} lesson${nextLesson.done === 1 ? '' : 's'} done.`
+              : 'A step-by-step route from checkmates and tactics to endgames and your first repertoire.'}
+          </p>
+        </a>
         {due.length > 0 && (
           <a className="card accent" href="#/review">
             <h3>Review {due.length} opening line{due.length === 1 ? '' : 's'}</h3>
@@ -88,6 +99,10 @@ export function Home() {
         <a className="card" href="#/gauntlets">
           <h3>Run a gauntlet</h3>
           <p>Face Scholar's Mate, the Fried Liver, tricky gambits and popular openings. Find the right defense with three lives.</p>
+        </a>
+        <a className="card" href="#/drills">
+          <h3>Endgame drills</h3>
+          <p>Mate with queen or rook, win king-and-pawn endings, and hold the Philidor against the full-strength engine.</p>
         </a>
         <a className="card" href="#/coach">
           <h3>Play with a coach</h3>
