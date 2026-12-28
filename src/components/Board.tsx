@@ -13,7 +13,7 @@ export interface Arrow {
   from: string;
   /** Omit to draw a circle on `from` instead of an arrow. */
   to?: string;
-  color?: 'green' | 'red' | 'blue' | 'yellow';
+  color?: 'green' | 'red' | 'blue' | 'yellow' | 'paleBlue';
 }
 
 interface Props {
@@ -43,6 +43,7 @@ export function Board(props: Props) {
   const api = useRef<Api | null>(null);
   const latest = useRef(props);
   latest.current = props;
+  const shownFen = useRef(props.fen);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
 
   const sync = () => {
@@ -51,6 +52,9 @@ export function Board(props: Props) {
     const chess = new Chess(p.fen);
     const turn = colorOf(chess.turn());
     const canMove = !!p.movable && !chess.isGameOver() && (p.movable === 'both' || p.movable === turn);
+    // The selected piece may be gone after a move is taken back.
+    if (p.fen !== shownFen.current && p.selected === undefined) api.current.selectSquare(null);
+    shownFen.current = p.fen;
     api.current.set({
       fen: p.fen,
       orientation: p.orientation ?? 'white',
@@ -62,6 +66,13 @@ export function Board(props: Props) {
         dests: canMove ? (legalDests(chess) as Map<Key, Key[]>) : new Map(),
       },
     });
+    syncOverlay();
+  };
+
+  /** Arrows and selection, which can change without touching the pieces or a promotion in progress. */
+  const syncOverlay = () => {
+    const p = latest.current;
+    if (!api.current) return;
     const shapes: DrawShape[] = (p.arrows ?? []).map((a) => ({
       orig: a.from as Key,
       dest: a.to as Key | undefined,
@@ -101,7 +112,13 @@ export function Board(props: Props) {
       highlight: { lastMove: true, check: true },
     });
     sync();
+    // Chessground reports a piece being picked up but not being put back down.
+    const report = () => setTimeout(() => latest.current.onSelect?.(api.current?.state.selected ?? null));
+    document.addEventListener('mouseup', report);
+    document.addEventListener('touchend', report);
     return () => {
+      document.removeEventListener('mouseup', report);
+      document.removeEventListener('touchend', report);
       api.current?.destroy();
       api.current = null;
     };
@@ -115,7 +132,12 @@ export function Board(props: Props) {
     setPromotion(null);
     sync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.fen, props.orientation, props.movable, arrowKey, lastKey, props.selected]);
+  }, [props.fen, props.orientation, props.movable, lastKey]);
+
+  useEffect(() => {
+    syncOverlay();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrowKey, props.selected]);
 
   return (
     <div className="board-frame">

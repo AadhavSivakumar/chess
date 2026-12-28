@@ -3,10 +3,15 @@ import { Chess } from 'chess.js';
 import { Board, type Arrow } from '../components/Board';
 import { EvalBar } from '../components/EvalBar';
 import { MoveList } from '../components/MoveList';
-import { parseUci, replay, type Color } from '../lib/chess';
+import { MoveMap, useMoveMap } from '../components/MoveMap';
+import { parseUci, replay, sanOf, type Color } from '../lib/chess';
 import { formatEval, useEvaluation } from '../lib/engine';
 import { continuations, identifyOpening, searchOpenings, useBook } from '../lib/openings';
-import { playLink } from '../lib/router';
+import { coachLink, playLink } from '../lib/router';
+
+type View = 'book' | 'map';
+const VIEW_KEY = 'chess-trainer:explorer-view';
+const ENGINE_KEY = 'chess-trainer:explorer-engine';
 
 function parseMoves(param: string | null): string[] {
   if (!param) return [];
@@ -18,13 +23,21 @@ function parseMoves(param: string | null): string[] {
   }
 }
 
+/**
+ * One board with two ways to look at a position: every book move in a list, or
+ * the move map, which follows one piece at a time.
+ */
 export function Explorer({ params }: { params: URLSearchParams }) {
   const book = useBook();
   const initial = params.get('moves');
+  // A link can ask for a view; otherwise use the one last chosen here.
+  const linkedView = params.get('view');
+  const [view, setView] = useState<View>(() => ((linkedView ?? localStorage.getItem(VIEW_KEY)) === 'map' ? 'map' : 'book'));
+  const [selected, setSelected] = useState<string | null>(null);
   const [moves, setMoves] = useState<string[]>(() => parseMoves(initial));
   const [cursor, setCursor] = useState(moves.length);
   const [orientation, setOrientation] = useState<Color>('white');
-  const [engineOn, setEngineOn] = useState(false);
+  const [engineOn, setEngineOn] = useState(() => localStorage.getItem(ENGINE_KEY) !== 'off');
   const [query, setQuery] = useState('');
 
   // Follow links that point at a different line while the page is open.
@@ -34,16 +47,36 @@ export function Explorer({ params }: { params: URLSearchParams }) {
     setCursor(next.length);
   }, [initial]);
 
+  useEffect(() => {
+    if (linkedView) setView(linkedView === 'map' ? 'map' : 'book');
+  }, [linkedView]);
+
+  const chooseView = (next: View) => {
+    setView(next);
+    localStorage.setItem(VIEW_KEY, next);
+    // A view named in the address would win again on Back or reload.
+    if (linkedView) {
+      const rest = new URLSearchParams(params);
+      rest.delete('view');
+      const query = rest.toString();
+      window.location.replace(`#/explorer${query && `?${query}`}`);
+    }
+  };
+
   const played = useMemo(() => moves.slice(0, cursor), [moves, cursor]);
   const chess = useMemo(() => replay(played), [played]);
   const fen = chess.fen();
   const history = chess.history({ verbose: true });
   const last = history[history.length - 1];
+  const side = chess.turn() === 'w' ? 'White' : 'Black';
+
+  useEffect(() => setSelected(null), [fen]);
 
   const opening = useMemo(() => (book ? identifyOpening(book, played) : undefined), [book, played]);
   const nextMoves = useMemo(() => (book ? continuations(book, fen) : []), [book, fen]);
   const results = useMemo(() => (book ? searchOpenings(book, query) : []), [book, query]);
   const ev = useEvaluation(fen, engineOn);
+  const map = useMoveMap(view === 'map' ? book : null, played, fen, selected, engineOn);
 
   const play = (san: string) => {
     const next = [...played, san];
@@ -71,17 +104,10 @@ export function Explorer({ params }: { params: URLSearchParams }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [moves.length]);
 
-  const arrows: Arrow[] = [];
-  if (engineOn && ev?.best) arrows.push({ ...parseUci(ev.best), color: 'blue' });
-
-  let bestSan: string | undefined;
-  if (ev?.best) {
-    try {
-      bestSan = new Chess(fen).move(parseUci(ev.best)).san;
-    } catch {
-      bestSan = undefined;
-    }
-  }
+  // On the map, a selected piece's own arrows take over from the engine's.
+  const arrows: Arrow[] = view === 'map' ? [...map.arrows] : [];
+  if (engineOn && ev?.best && !(view === 'map' && selected)) arrows.push({ ...parseUci(ev.best), color: 'blue' });
+  const bestSan = sanOf(fen, ev?.best);
 
   return (
     <div className="page">
@@ -93,6 +119,8 @@ export function Explorer({ params }: { params: URLSearchParams }) {
             orientation={orientation}
             movable="both"
             onMove={onMove}
+            onSelect={setSelected}
+            selected={selected}
             lastMove={last ? [last.from, last.to] : null}
             arrows={arrows}
           />
@@ -100,7 +128,7 @@ export function Explorer({ params }: { params: URLSearchParams }) {
         <div className="panel">
           <h2>{opening ? opening.name : 'Starting position'}</h2>
           <p className="muted">
-            {opening ? `ECO ${opening.eco}` : 'Play moves on the board or pick one below to explore the opening tree.'}
+            {opening && <span className="badge eco-code">{opening.eco}</span>} {side} to move.
           </p>
 
           <input
@@ -139,7 +167,14 @@ export function Explorer({ params }: { params: URLSearchParams }) {
             </button>
             <button onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>Flip board</button>
             <label className="toggle">
-              <input type="checkbox" checked={engineOn} onChange={(e) => setEngineOn(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={engineOn}
+                onChange={(e) => {
+                  setEngineOn(e.target.checked);
+                  localStorage.setItem(ENGINE_KEY, e.target.checked ? 'on' : 'off');
+                }}
+              />
               Engine
             </label>
           </div>
@@ -153,25 +188,48 @@ export function Explorer({ params }: { params: URLSearchParams }) {
             </p>
           )}
 
-          <h3>Book moves</h3>
-          {!book && <p className="muted">Loading the opening book…</p>}
-          {book && nextMoves.length === 0 && (
-            <p className="muted">
-              You have left the opening book. Turn on the engine to see what it recommends, or play the position out.
-            </p>
-          )}
-          <div className="continuations">
-            {nextMoves.map((c) => (
-              <button key={c.san} onClick={() => play(c.san)}>
-                <strong>{c.san}</strong>
-                <span>{c.opening ? c.opening.name : 'Continues into named lines'}</span>
-                <em title="Named variations that pass through this move">{c.lines}</em>
-              </button>
-            ))}
+          <div className="segmented" role="group" aria-label="View">
+            <button aria-pressed={view === 'book'} onClick={() => chooseView('book')}>
+              Book moves
+            </button>
+            <button aria-pressed={view === 'map'} onClick={() => chooseView('map')}>
+              Move map
+            </button>
           </div>
 
+          {!book && <p className="muted">Loading the opening book…</p>}
+          {book && view === 'map' && (
+            <MoveMap
+              map={map}
+              fen={fen}
+              selected={selected}
+              onSelect={setSelected}
+              onPlay={play}
+              engineOn={engineOn}
+            />
+          )}
+          {book && view === 'book' && (
+            <>
+              {nextMoves.length === 0 && (
+                <p className="muted">
+                  You have left the opening book. The engine can still suggest a move, or you can play the position out.
+                </p>
+              )}
+              <div className="continuations">
+                {nextMoves.map((c) => (
+                  <button key={c.san} onClick={() => play(c.san)}>
+                    <strong>{c.san}</strong>
+                    <span>{c.opening ? c.opening.name : 'Continues into named lines'}</span>
+                    <em title="Named variations that pass through this move">{c.lines}</em>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
           <div className="row links">
-            <a href={playLink(played)}>Play this position against the engine</a>
+            <a href={coachLink(played)}>Play on from here with the coach</a>
+            <a href={playLink(played)}>Play against the engine</a>
           </div>
         </div>
       </div>

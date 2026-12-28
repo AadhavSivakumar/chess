@@ -34,6 +34,25 @@ export function parseUci(uci: string) {
   return { from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] as string | undefined };
 }
 
+/** A UCI move as SAN, or undefined when it does not fit the position. */
+export function sanOf(fen: string, uci: string | undefined): string | undefined {
+  return uci ? sansOf(fen, [uci])[0] : undefined;
+}
+
+/** A line of UCI moves as SAN, up to the first one that does not fit. */
+export function sansOf(fen: string, pv: string[]): string[] {
+  const chess = new Chess(fen);
+  const out: string[] = [];
+  for (const uci of pv) {
+    try {
+      out.push(chess.move(parseUci(uci)).san);
+    } catch {
+      break;
+    }
+  }
+  return out;
+}
+
 export function gameResult(chess: Chess): string | null {
   if (chess.isCheckmate()) return `Checkmate. ${chess.turn() === 'w' ? 'Black' : 'White'} wins.`;
   if (chess.isStalemate()) return 'Draw by stalemate.';

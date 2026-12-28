@@ -52,6 +52,16 @@ export function classify(loss: number, isBest: boolean, isBook: boolean): Grade 
   return 'blunder';
 }
 
+/** A move that gives up less than this (percentage points of winning chances) holds up. */
+export const SOUND = 5;
+
+/** How much each of the engine's lines gives up against the first one. */
+export function lineLosses(fen: string, lines: Evaluation[]): number[] {
+  const mover = fen.split(' ')[1] as 'w' | 'b';
+  const best = whiteWinChance(fen, lines[0] ?? null);
+  return lines.map((ev) => winLoss(best, whiteWinChance(fen, ev), mover));
+}
+
 /** Lichess's per-move accuracy formula, 0-100. */
 export function moveAccuracy(loss: number): number {
   return Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));

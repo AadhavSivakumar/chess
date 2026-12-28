@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Chess } from 'chess.js';
 
 export interface Evaluation {
   /** Centipawns from White's point of view (undefined when mate is found). */
@@ -9,6 +10,24 @@ export interface Evaluation {
   /** Best move in UCI notation, e.g. "e2e4". */
   best?: string;
   pv: string[];
+}
+
+/** Reads one UCI "info … pv …" line. `sign` is -1 when Black is to move. */
+export function parseInfo(line: string, sign: 1 | -1): { rank: number; ev: Evaluation } | null {
+  if (!line.startsWith('info') || !line.includes(' pv ')) return null;
+  const cp = / score cp (-?\d+)/.exec(line);
+  const mate = / score mate (-?\d+)/.exec(line);
+  const pv = line.split(' pv ')[1].trim().split(' ');
+  return {
+    rank: Number(/ multipv (\d+)/.exec(line)?.[1] ?? 1),
+    ev: {
+      depth: Number(/ depth (\d+)/.exec(line)?.[1] ?? 0),
+      pv,
+      best: pv[0],
+      cp: cp ? sign * Number(cp[1]) : undefined,
+      mate: mate ? sign * Number(mate[1]) : undefined,
+    },
+  };
 }
 
 export interface SearchOptions {
@@ -26,6 +45,7 @@ export class Engine {
   private onLine: (line: string) => void = () => {};
   private queue: Promise<unknown>;
   private skill = 20;
+  private lines = 1;
 
   constructor() {
     this.worker = new Worker(`${import.meta.env.BASE_URL}engine/stockfish.js`);
@@ -48,31 +68,64 @@ export class Engine {
    * Searches a position. Starting a new search stops the one in progress,
    * which then resolves early with whatever it had found.
    */
-  search(fen: string, opts: SearchOptions, onInfo?: (e: Evaluation) => void): Promise<Evaluation> {
+  async search(fen: string, opts: SearchOptions, onInfo?: (e: Evaluation) => void): Promise<Evaluation> {
+    let latest: Evaluation = { depth: 0, pv: [] };
+    const best = await this.go(fen, opts, 1, (_, ev) => {
+      latest = ev;
+      onInfo?.(ev);
+    });
+    return { ...latest, best };
+  }
+
+  /**
+   * The engine's `count` best moves, best first. Each report holds one whole
+   * depth, so a search cut short never lists a move twice.
+   */
+  async searchLines(
+    fen: string,
+    count: number,
+    opts: SearchOptions,
+    onLines?: (lines: Evaluation[]) => void,
+  ): Promise<Evaluation[]> {
+    const total = Math.min(count, new Chess(fen).moves().length);
+    let done: Evaluation[] = [];
+    let partial: Evaluation[] = [];
+    await this.go(fen, opts, count, (rank, ev, bound) => {
+      if (bound) return;
+      if (rank === 1) partial = [];
+      partial[rank - 1] = ev;
+      if (rank === total && partial.filter(Boolean).length === total) {
+        done = partial;
+        onLines?.(done);
+      }
+    });
+    return done;
+  }
+
+  /** Queues a search and resolves with its best move. */
+  private go(
+    fen: string,
+    opts: SearchOptions,
+    count: number,
+    onInfo: (rank: number, ev: Evaluation, bound: boolean) => void,
+  ): Promise<string | undefined> {
     if (opts.interrupt !== false) this.worker.postMessage('stop');
     const run = () =>
-      new Promise<Evaluation>((resolve) => {
+      new Promise<string | undefined>((resolve) => {
         const sign = fen.split(' ')[1] === 'b' ? -1 : 1;
-        let latest: Evaluation = { depth: 0, pv: [] };
         this.onLine = (line) => {
-          if (line.startsWith('info') && line.includes(' pv ')) {
-            const depth = Number(/ depth (\d+)/.exec(line)?.[1] ?? 0);
-            const cp = / score cp (-?\d+)/.exec(line);
-            const mate = / score mate (-?\d+)/.exec(line);
-            const pv = line.split(' pv ')[1].trim().split(' ');
-            latest = {
-              depth,
-              pv,
-              best: pv[0],
-              cp: cp ? sign * Number(cp[1]) : undefined,
-              mate: mate ? sign * Number(mate[1]) : undefined,
-            };
-            onInfo?.(latest);
+          const info = parseInfo(line, sign);
+          if (info) {
+            onInfo(info.rank, info.ev, / (lower|upper)bound /.test(line));
           } else if (line.startsWith('bestmove')) {
             const best = line.split(' ')[1];
-            resolve({ ...latest, best: best && best !== '(none)' ? best : undefined });
+            resolve(best && best !== '(none)' ? best : undefined);
           }
         };
+        if (count !== this.lines) {
+          this.worker.postMessage(`setoption name MultiPV value ${count}`);
+          this.lines = count;
+        }
         const skill = opts.skill ?? 20;
         if (skill !== this.skill) {
           this.worker.postMessage(`setoption name Skill Level value ${skill}`);
@@ -147,6 +200,61 @@ export function useEvaluation(fen: string, enabled: boolean, depth = 16): Evalua
   }, [fen, enabled, depth]);
 
   return enabled && result?.fen === fen ? result.ev : null;
+}
+
+interface LineSearch {
+  lines: Evaluation[];
+  done: boolean;
+  finished: Promise<Evaluation[]>;
+  listeners: Set<() => void>;
+}
+
+/** Depth for judging moves. Everything that rates a move uses it, so no two places disagree. */
+export const JUDGE_DEPTH = 14;
+
+const lineSearches = new Map<string, LineSearch>();
+
+function lineSearch(fen: string): LineSearch {
+  const known = lineSearches.get(fen);
+  if (known) return known;
+  const search: LineSearch = { lines: [], done: false, listeners: new Set(), finished: Promise.resolve([]) };
+  const report = (lines: Evaluation[], done: boolean) => {
+    search.lines = lines;
+    search.done = done;
+    search.listeners.forEach((l) => l());
+    return lines;
+  };
+  search.finished = pending
+    .then(() =>
+      getEngine('queue').searchLines(fen, 3, { depth: JUDGE_DEPTH, interrupt: false }, (lines) => report(lines, false)),
+    )
+    .then((lines) => report(lines, true));
+  pending = search.finished.catch(() => {});
+  lineSearches.set(fen, search);
+  return search;
+}
+
+/** The engine's three best moves in a position, best first. Always searched to full depth and remembered. */
+export const bestLines = (fen: string): Promise<Evaluation[]> => lineSearch(fen).finished;
+
+/** The same moves for the screen, updated as the engine looks deeper. Pass null to switch it off. */
+export function useBestLines(fen: string | null): { lines: Evaluation[]; done: boolean } | null {
+  const [result, setResult] = useState<{ fen: string; lines: Evaluation[]; done: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!fen) return;
+    const search = lineSearch(fen);
+    const show = () => {
+      if (search.done || search.lines[0]?.depth >= 6) setResult({ fen, lines: search.lines, done: search.done });
+    };
+    show();
+    search.listeners.add(show);
+    return () => {
+      search.listeners.delete(show);
+    };
+  }, [fen]);
+
+  return fen && result?.fen === fen ? result : null;
 }
 
 export function formatEval(ev: Evaluation | null): string {

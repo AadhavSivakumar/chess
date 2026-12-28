@@ -545,6 +545,7 @@ button.move.current {
 }
 
 .badge.eco-code {
+  margin-left: 0;
   font-family: ui-monospace, monospace;
   vertical-align: middle;
 }
@@ -815,6 +816,31 @@ button.move.current {
   text-decoration: underline;
 }
 
+/* Two views of the same board */
+.segmented {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  margin: 1rem 0 0.8rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.segmented button {
+  flex: 1;
+  background: none;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--accent-dark);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
 /* Move map */
 .piece-picker {
   display: grid;
@@ -1066,6 +1092,58 @@ button.link {
 
 .lives .lost {
   color: var(--border);
+}
+
+.engine-moves {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  margin: 0.8rem 0;
+}
+
+.engine-moves-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.engine-moves ol {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+}
+
+.engine-moves li {
+  display: grid;
+  grid-template-columns: 3.4rem 3rem 1fr;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.engine-moves li.yours strong {
+  color: var(--accent);
+}
+
+.engine-moves li.weak strong,
+.engine-moves li.weak .engine-moves-eval {
+  color: var(--muted);
+}
+
+.engine-moves .badge {
+  margin-left: 0;
+}
+
+.engine-moves-eval {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.engine-moves p {
+  margin: 0.4rem 0 0;
 }
 
 .move-text {

@@ -108,10 +108,6 @@ export function Home() {
           <h3>Play with a coach</h3>
           <p>Every move gets a grade, with better moves suggested and the chance to rewind and try again.</p>
         </a>
-        <a className="card" href="#/map">
-          <h3>Move map</h3>
-          <p>Click a piece to see which opening each of its moves leads into and how the opponent answers.</p>
-        </a>
         <a className="card" href="#/play">
           <h3>Play a game</h3>
           <p>Try your openings against the engine at a level that suits you.</p>
@@ -122,7 +118,7 @@ export function Home() {
         </a>
         <a className="card" href="#/explorer">
           <h3>Explore openings</h3>
-          <p>Look up any opening by name and step through its variations.</p>
+          <p>Look up any opening and step through its variations, or switch to the move map to see where each piece can go.</p>
         </a>
       </div>
 

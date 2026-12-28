@@ -6,8 +6,15 @@ export interface Route {
 }
 
 function parse(): Route {
-  const [path, query] = window.location.hash.replace(/^#\/?/, '').split('?');
-  return { path: path.split('/').filter(Boolean).map(decodeURIComponent), params: new URLSearchParams(query ?? '') };
+  const [hash, query] = window.location.hash.replace(/^#\/?/, '').split('?');
+  const path = hash.split('/').filter(Boolean).map(decodeURIComponent);
+  const params = new URLSearchParams(query ?? '');
+  // The move map used to be its own page: keep old links and bookmarks working.
+  if (path[0] === 'map') {
+    path[0] = 'explorer';
+    params.set('view', 'map');
+  }
+  return { path, params };
 }
 
 export function useRoute(): Route {
@@ -33,4 +40,4 @@ export const explorerLink = (sans: string[]) => `#/explorer?moves=${encodeURICom
 export const coachLink = (sans: string[], side?: 'white' | 'black') =>
   `#/coach?moves=${encodeURIComponent(sans.join(' '))}${side ? `&side=${side}` : ''}`;
 
-export const mapLink = (sans: string[]) => `#/map?moves=${encodeURIComponent(sans.join(' '))}`;
+export const mapLink = (sans: string[]) => `#/explorer?view=map&moves=${encodeURIComponent(sans.join(' '))}`;
