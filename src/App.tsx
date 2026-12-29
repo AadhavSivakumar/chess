@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Catalogue } from './pages/Catalogue';
 import { Coach } from './pages/Coach';
 import { Drills } from './pages/Drills';
@@ -27,18 +27,35 @@ const NAV: [string, string][] = [
 
 export function App() {
   const route = useRoute();
-  const navRef = useRef<HTMLElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { cards } = useStore();
   const section = route.path[0] ?? '';
   const active = section === 'review' ? 'learn' : section;
   const due = dueLines(cards).length;
 
-  // On narrow screens the links scroll sideways: keep the current one in view.
+  // On narrow screens the links are behind a menu button. Close it on a tap outside, or Escape.
   useEffect(() => {
-    const nav = navRef.current;
-    const link = nav?.querySelector<HTMLElement>('a.active');
-    if (nav && link) nav.scrollLeft = link.offsetLeft - nav.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
-  }, [active]);
+    if (!menuOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!header.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      // The focused link is about to disappear: hand the focus back to the button.
+      if (header.current?.contains(document.activeElement)) {
+        header.current.querySelector<HTMLElement>('.menu-button')?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+  useEffect(() => setMenuOpen(false), [route]);
 
   let page;
   switch (section) {
@@ -76,11 +93,14 @@ export function App() {
 
   return (
     <>
-      <header className="nav">
-        <a className="brand" href="#/">
+      <header className="nav" ref={header}>
+        <a className="brand" href="#/" onClick={() => setMenuOpen(false)}>
           ♞ Chess Trainer
         </a>
-        <nav ref={navRef}>
+        <button className="menu-button" aria-expanded={menuOpen} aria-controls="menu" onClick={() => setMenuOpen(!menuOpen)}>
+          {menuOpen ? '✕ Close' : '☰ Menu'}
+        </button>
+        <nav id="menu" className={menuOpen ? 'open' : ''} onClick={() => setMenuOpen(false)}>
           {NAV.map(([path, label]) => (
             <a key={path} href={`#/${path}`} className={active === path ? 'active' : ''}>
               {label}

@@ -14,6 +14,8 @@ export interface Arrow {
   /** Omit to draw a circle on `from` instead of an arrow. */
   to?: string;
   color?: 'green' | 'red' | 'blue' | 'yellow' | 'paleBlue';
+  /** A small badge in the corner of `from`, drawn instead of an arrow or circle. */
+  label?: { text: string; fill: string };
 }
 
 interface Props {
@@ -76,7 +78,8 @@ export function Board(props: Props) {
     const shapes: DrawShape[] = (p.arrows ?? []).map((a) => ({
       orig: a.from as Key,
       dest: a.to as Key | undefined,
-      brush: a.color ?? 'green',
+      brush: a.label ? undefined : (a.color ?? 'green'),
+      label: a.label && { ...a.label },
     }));
     api.current.setAutoShapes(shapes);
     if (p.selected !== undefined && (api.current.state.selected ?? null) !== p.selected) {
